@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seed to Forest — Science Adventure</title>
+  <style>
+    :root {
+      --bg-cream: #fffdf6;
+      --panel-bg: #ffffff;
+      --ink: #243b2a;
+      --muted: #57705d;
+      --green: #38a169;
+      --green-dark: #276749;
+      --green-soft: #e6f7ec;
+      --sun: #f6b93b;
+      --sun-soft: #fff6db;
+      --water: #38a3d1;
+      --water-soft: #e3f6ff;
+      --earth: #9c6644;
+      --earth-soft: #f5ebe0;
+      --purple: #805ad5;
+      --shadow: 0 8px 24px rgba(36, 59, 42, 0.12);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Fredoka", "Nunito", "Comic Sans MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #dff5ff 0%, #eefae8 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top HUD */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-bg);
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 3px solid #d5ecd9;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--green-dark);
+    }
+
+    .brand-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: #f0f5f1;
+      color: var(--muted);
+      border: 2px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .step-pill.active {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border-color: var(--green);
+      transform: scale(1.04);
+    }
+
+    .step-pill.done {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-counter {
+      background: var(--sun-soft);
+      color: #8c5a00;
+      border: 2px solid #f7d27a;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .icon-btn {
+      border: 2px solid #d5ecd9;
+      background: #f7fcf8;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--green-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Interactive World Stage */
+    .world-card {
+      position: relative;
+      background: #bfe8ff;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 4px solid #ffffff;
+      aspect-ratio: 16 / 8.5;
+      min-height: 290px;
+    }
+
+    #worldSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .floating-toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: rgba(255, 253, 246, 0.96);
+      color: var(--green-dark);
+      border: 3px solid var(--green);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      text-align: center;
+      max-width: 90%;
+      z-index: 10;
+    }
+
+    .floating-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Guide Banner */
+    .guide-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff9e6;
+      border: 3px solid #f7d97e;
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 4px 12px rgba(246, 185, 59, 0.15);
+    }
+
+    .guide-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffe8a3;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+      border: 2px solid #f2c14e;
+    }
+
+    .guide-text {
+      font-size: 0.98rem;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #4a3a10;
+    }
+
+    .guide-text strong {
+      color: #276749;
+    }
+
+    /* Control Dock */
+    .dock {
+      background: var(--panel-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 3px solid #d5ecd9;
+    }
+
+    .stage-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stage-title {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--green-dark);
+    }
+
+    .seed-clue-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--green-soft);
+      border: 2px dashed var(--green);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .seed-emoji-big {
+      font-size: 2.2rem;
+      background: #fff;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .seed-clue-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 2px;
+      color: var(--green-dark);
+    }
+
+    .seed-clue-desc {
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .choice-group {
+      background: #f8fbf9;
+      border: 2px solid #e1efe5;
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .choice-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pick-btn {
+      flex: 1 1 95px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 3px solid #d8e6dc;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .pick-btn .emoji {
+      font-size: 1.45rem;
+    }
+
+    .pick-btn:hover {
+      border-color: var(--green);
+      transform: translateY(-2px);
+    }
+
+    .pick-btn.selected {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+      box-shadow: 0 4px 12px rgba(56, 161, 105, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #48bb78 0%, #2f855a 100%);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #22543d;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      font-family: inherit;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #22543d;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 #7b9685;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: var(--ink);
+      border: 3px solid #d5ecd9;
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    /* Stage 2 Meters */
+    .plant-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .plant-tab {
+      flex: 1 1 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 3px solid #dce8df;
+      background: #f9fcfa;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .plant-tab.active {
+      background: var(--sun-soft);
+      border-color: var(--sun);
+      color: #6b4500;
+    }
+
+    .plant-tab.grown {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .meters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .meter-card {
+      background: #f8fbf9;
+      border: 2px solid #e1efe5;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .meter-track {
+      position: relative;
+      height: 18px;
+      background: #e2ebe5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(56, 161, 105, 0.28);
+      border-left: 2px dashed var(--green-dark);
+      border-right: 2px dashed var(--green-dark);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .meter-fill.water {
+      background: linear-gradient(90deg, #63c5ea, #2b8cc4);
+    }
+
+    .meter-fill.sun {
+      background: linear-gradient(90deg, #ffd866, #f6ad3b);
+    }
+
+    .meter-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--muted);
+    }
+
+    .meter-status.happy {
+      color: var(--green-dark);
+    }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      flex: 1 1 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 3px solid transparent;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease;
+    }
+
+    .tool-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .tool-btn:active {
+      transform: translateY(1px);
+    }
+
+    .tool-water {
+      background: var(--water-soft);
+      border-color: #8bd3f0;
+      color: #165e82;
+    }
+
+    .tool-sun {
+      background: var(--sun-soft);
+      border-color: #f6ce6b;
+      color: #7c4d00;
+    }
+
+    .tool-shade {
+      background: #edf2f7;
+      border-color: #cbd5e0;
+      color: #3a4a5e;
+    }
+
+    .tool-compost {
+      background: var(--earth-soft);
+      border-color: #d4a373;
+      color: #6b3e1f;
+    }
+
+    .tool-compost.used {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    /* Stage 3 Pollinators */
+    .pollinator-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pollinator-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 3px solid #dce8df;
+      background: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .pollinator-card:hover {
+      border-color: var(--sun);
+      transform: translateY(-2px);
+    }
+
+    .pollinator-card.selected {
+      background: var(--sun-soft);
+      border-color: #e69d00;
+      box-shadow: 0 5px 14px rgba(246, 185, 59, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .pollinator-emoji {
+      font-size: 2rem;
+    }
+
+    .pollinator-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .pollinator-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .forest-meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .forest-meter-bar {
+      flex: 1;
+      height: 16px;
+      background: #e6f0e8;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #cbe4d1;
+    }
+
+    .forest-meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #68d391, #2f855a);
+      transition: width 0.4s ease;
+    }
+
+    /* Finale */
+    .finale-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .fact-card {
+      background: #f5fbf7;
+      border: 2px solid #cce8d4;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+
+    .fact-card strong {
+      display: block;
+      color: var(--green-dark);
+      margin-bottom: 3px;
+    }
+
+    /* SVG Animations */
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(18px); }
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.2); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .cloud-anim-1 { animation: floatCloud 9s ease-in-out infinite; }
+    .cloud-anim-2 { animation: floatCloud 13s ease-in-out infinite reverse; }
+    .sway { transform-box: fill-box; transform-origin: bottom center; animation: gentleSway 3.5s ease-in-out infinite; }
+    .pop-in { transform-box: fill-box; transform-origin: bottom center; animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .clickable-spot { cursor: pointer; transition: filter 0.15s ease; }
+    .clickable-spot:hover { filter: brightness(1.08); }
+    .target-ring { transform-box: fill-box; transform-origin: center; animation: pulseGlow 1.5s ease-in-out infinite; }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 12px; }
+      .brand { font-size: 1.08rem; }
+      .world-card { aspect-ratio: 16 / 10.5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top HUD -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🌱</span>
+        <span>Seed to Forest</span>
+      </div>
+      <nav class="stepper" aria-label="Game stages">
+        <div class="step-pill active" id="step-1">1. Plant</div>
+        <div class="step-pill" id="step-2">2. Grow</div>
+        <div class="step-pill" id="step-3">3. Forest</div>
+      </nav>
+      <div class="hud-actions">
+        <div class="badge-counter" id="starCounter">⭐ 0 Facts</div>
+        <button class="icon-btn" id="soundToggle" title="Toggle sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Interactive World Canvas -->
+    <section class="world-card" aria-label="Interactive garden and forest scene">
+      <div class="floating-toast" id="toast"></div>
+      <svg id="worldSvg" viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8fd3fe" />
+            <stop offset="100%" stop-color="#dff6ff" />
+          </linearGradient>
+          <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#192a56" />
+            <stop offset="100%" stop-color="#3c5a99" />
+          </linearGradient>
+          <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8cd67c" />
+            <stop offset="100%" stop-color="#5ca953" />
+          </linearGradient>
+          <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#69bd5c" />
+            <stop offset="100%" stop-color="#3e8e41" />
+          </linearGradient>
+          <linearGradient id="sunBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff099" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#fff099" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect id="skyRect" x="0" y="0" width="900" height="470" fill="url(#skyDay)" />
+
+        <!-- Night stars (hidden during day) -->
+        <g id="nightStars" opacity="0">
+          <circle cx="90" cy="60" r="2.5" fill="#fff7c2" />
+          <circle cx="210" cy="40" r="2" fill="#fff7c2" />
+          <circle cx="340" cy="75" r="2.5" fill="#fff7c2" />
+          <circle cx="510" cy="45" r="2" fill="#fff7c2" />
+          <circle cx="650" cy="70" r="3" fill="#fff7c2" />
+          <circle cx="790" cy="50" r="2" fill="#fff7c2" />
+          <circle cx="430" cy="30" r="2" fill="#fff7c2" />
+        </g>
+
+        <!-- Sun / Moon -->
+        <g id="sunGroup" transform="translate(130, 82)">
+          <circle cx="0" cy="0" r="44" fill="#ffe066" opacity="0.35" />
+          <circle cx="0" cy="0" r="30" fill="#ffd43b" />
+        </g>
+        <g id="moonGroup" transform="translate(130, 82)" opacity="0">
+          <circle cx="0" cy="0" r="28" fill="#fef3c7" />
+          <circle cx="10" cy="-6" r="24" fill="#192a56" />
+        </g>
+
+        <!-- Sunbeam over Full Sun spot -->
+        <polygon id="sunBeamPoly" points="95,112 165,112 270,355 85,355" fill="url(#sunBeam)" />
+
+        <!-- Clouds -->
+        <g class="cloud-anim-1" opacity="0.92">
+          <ellipse cx="370" cy="75" rx="44" ry="20" fill="#ffffff" />
+          <ellipse cx="345" cy="78" rx="28" ry="16" fill="#ffffff" />
+          <ellipse cx="400" cy="80" rx="26" ry="15" fill="#ffffff" />
+        </g>
+        <g class="cloud-anim-2" opacity="0.88">
+          <ellipse cx="670" cy="62" rx="50" ry="22" fill="#ffffff" />
+          <ellipse cx="640" cy="66" rx="30" ry="17" fill="#ffffff" />
+          <ellipse cx="705" cy="68" rx="28" ry="16" fill="#ffffff" />
+        </g>
+
+        <!-- Rolling Hills -->
+        <path d="M0,305 Q220,235 460,285 T900,275 L900,470 L0,470 Z" fill="url(#hillBack)" />
+
+        <!-- Dynamic Forest Background Trees (populated in Stage 3) -->
+        <g id="forestTreesLayer"></g>
+
+        <!-- Foreground Meadow -->
+        <path d="M0,335 Q280,305 560,330 T900,320 L900,470 L0,470 Z" fill="url(#hillFront)" />
+
+        <!-- Shade props: grounded dappled tree behind middle bed + cool shaded mossy nook on right -->
+        <g id="shadeProps">
+          <!-- Grounded tree casting dappled shade over middle spot -->
+          <rect x="498" y="218" width="16" height="92" rx="6" fill="#7c4d2b" opacity="0.88" />
+          <ellipse cx="482" cy="212" rx="46" ry="26" fill="#3b8d4b" opacity="0.88" />
+          <ellipse cx="518" cy="204" rx="40" ry="24" fill="#4aa35a" opacity="0.9" />
+          <ellipse cx="458" cy="222" rx="30" ry="18" fill="#52b163" opacity="0.85" />
+          <ellipse cx="452" cy="374" rx="74" ry="16" fill="#1e4d2b" opacity="0.14" />
+
+          <!-- Cool shade mossy boulder + overhanging leafy bush on right -->
+          <ellipse cx="838" cy="336" rx="66" ry="44" fill="#6d7f78" />
+          <ellipse cx="822" cy="308" rx="52" ry="22" fill="#3e8e41" />
+          <ellipse cx="792" cy="316" rx="34" ry="16" fill="#5aa469" />
+          <ellipse cx="732" cy="374" rx="88" ry="20" fill="#1e4d2b" opacity="0.22" />
+        </g>
+
+        <!-- 3 Planting Beds -->
+        <g id="bed-full-sun" class="clickable-spot" data-spot="full-sun">
+          <ellipse cx="185" cy="378" rx="88" ry="28" fill="#7c5032" stroke="#5b3821" stroke-width="4" />
+          <ellipse id="soil-full-sun" cx="185" cy="376" rx="78" ry="21" fill="#8f5f3e" />
+          <text x="185" y="424" text-anchor="middle" font-size="15" font-weight="800" fill="#fffdf6">☀️ Full Sun</text>
+        </g>
+
+        <g id="bed-dappled" class="clickable-spot" data-spot="dappled">
+          <ellipse cx="450" cy="378" rx="88" ry="28" fill="#7c5032" stroke="#5b3821" stroke-width="4" />
+          <ellipse id="soil-dappled" cx="450" cy="376" rx="78" ry="21" fill="#8f5f3e" />
+          <text x="450" y="424" text-anchor="middle" font-size="15" font-weight="800" fill="#fffdf6">⛅ Dappled Shade</text>
+        </g>
+
+        <g id="bed-cool-shade" class="clickable-spot" data-spot="cool-shade">
+          <ellipse cx="715" cy="378" rx="88" ry="28" fill="#7c5032" stroke="#5b3821" stroke-width="4" />
+          <ellipse id="soil-cool-shade" cx="715" cy="376" rx="78" ry="21" fill="#8f5f3e" />
+          <text x="715" y="424" text-anchor="middle" font-size="15" font-weight="800" fill="#fffdf6">🌿 Cool Shade</text>
+        </g>
+
+        <!-- Selection highlight ring -->
+        <ellipse id="spotHighlight" cx="185" cy="378" rx="94" ry="33" fill="none" stroke="#ffd43b" stroke-width="5" stroke-dasharray="10 6" opacity="0" />
+
+        <!-- Plants Layer -->
+        <g id="plantsLayer"></g>
+
+        <!-- Woodland Animals Layer (Stage 3 & Finale) -->
+        <g id="animalsLayer"></g>
+
+        <!-- Effects Layer (water droplets, sparkles, flying pollinators, fireflies) -->
+        <g id="effectsLayer"></g>
+      </svg>
+    </section>
+
+    <!-- Friendly Guide -->
+    <div class="guide-bar" role="status" aria-live="polite">
+      <div class="guide-avatar">🦉</div>
+      <div class="guide-text" id="guideText">
+        Hi, Junior Scientist! Let's turn 3 mystery seeds into a whole living forest! Pick the right <strong>soil</strong> and <strong>sunlight spot</strong> for our first seed.
+      </div>
+    </div>
+
+    <!-- Stage Controls Dock -->
+    <main class="dock" id="dock"></main>
+  </div>
+
+  <script>
+    // --- Gentle Web Audio Sound Effects ---
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", vol = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function sfxClick() { playTone(520, 0.07, "triangle", 0.08); }
+    function sfxWater() {
+      playTone(440, 0.09, "sine", 0.09, 0);
+      playTone(620, 0.11, "sine", 0.09, 0.07);
+    }
+    function sfxSun() {
+      playTone(587, 0.12, "triangle", 0.09, 0);
+      playTone(784, 0.15, "triangle", 0.09, 0.08);
+    }
+    function sfxSuccess() {
+      playTone(523.25, 0.14, "triangle", 0.12, 0);
+      playTone(659.25, 0.14, "triangle", 0.12, 0.1);
+      playTone(783.99, 0.24, "triangle", 0.13, 0.2);
+    }
+    function sfxOops() {
+      playTone(300, 0.14, "sine", 0.1, 0);
+      playTone(250, 0.18, "sine", 0.1, 0.12);
+    }
+    function sfxFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 0.25, "triangle", 0.12, i * 0.11);
+      });
+    }
+
+    // --- Game Data ---
+    const SOILS = [
+      { id: "sandy", label: "Sandy Soil", emoji: "🏖️", color: "#d4a36a", desc: "Light & drains fast" },
+      { id: "loam", label: "Rich Loam", emoji: "🟤", color: "#6d472c", desc: "Soft & full of nutrients" },
+      { id: "mossy", label: "Mossy Soil", emoji: "🟢", color: "#4f6d46", desc: "Cool & holds moisture" }
+    ];
+
+    const SPOTS = [
+      { id: "full-sun", label: "Full Sun", emoji: "☀️", x: 185 },
+      { id: "dappled", label: "Dappled Shade", emoji: "⛅", x: 450 },
+      { id: "cool-shade", label: "Cool Shade", emoji: "🌿", x: 715 }
+    ];
+
+    const SEEDS = [
+      {
+        id: "sunflower",
+        mysteryName: "Mystery Seed #1",
+        realName: "Sunburst Sunflower",
+        emoji: "🌻",
+        seedEmoji: "🌰",
+        clue: "I love soaking up bright sunshine and growing in light, fast-draining soil!",
+        bestSoil: "sandy",
+        bestSpot: "full-sun",
+        waterTarget: [55, 85],
+        sunTarget: [70, 95],
+        fact1: "Sunflowers turn their heads to follow the sun—scientists call this heliotropism!",
+        fact2: "Plants use sunlight, water, and air to make their own food—that's photosynthesis!",
+        pollinatorId: "bee"
+      },
+      {
+        id: "oak",
+        mysteryName: "Mystery Seed #2",
+        realName: "Mighty Oak Tree",
+        emoji: "🌳",
+        seedEmoji: "🌰",
+        clue: "I'm a sturdy acorn! I need deep, nutrient-rich soil and a mix of sun and shade.",
+        bestSoil: "loam",
+        bestSpot: "dappled",
+        waterTarget: [60, 85],
+        sunTarget: [55, 85],
+        fact1: "A single giant oak tree can grow from one tiny acorn and live for over 200 years!",
+        fact2: "Tree roots drink water from the soil and help hold the ground together!",
+        pollinatorId: "butterfly"
+      },
+      {
+        id: "fern",
+        mysteryName: "Mystery Seed #3",
+        realName: "Woodland Berry Fern",
+        emoji: "🌿",
+        seedEmoji: "🫛",
+        clue: "I'm a gentle forest plant! I stay happy in cool, damp mossy soil out of the hot sun.",
+        bestSoil: "mossy",
+        bestSpot: "cool-shade",
+        waterTarget: [65, 95],
+        sunTarget: [35, 65],
+        fact1: "Woodland ferns and shade plants love cool forest floors where moisture stays in the moss!",
+        fact2: "Compost is made by worms and tiny helpers turning old leaves into plant vitamins!",
+        pollinatorId: "hummingbird"
+      }
+    ];
+
+    const POLLINATORS = [
+      { id: "bee", name: "Bumblebee", emoji: "🐝", likes: "sunflower", hint: "Loves bright yellow Sunflowers!", fact: "Fuzzy bumblebees carry golden pollen on their legs from flower to flower!" },
+      { id: "butterfly", name: "Monarch Butterfly", emoji: "🦋", likes: "oak", hint: "Loves Oak blossoms & meadows!", fact: "Butterflies taste flowers with their feet and help spread seeds and pollen!" },
+      { id: "hummingbird", name: "Hummingbird", emoji: "🐦", likes: "fern", hint: "Loves shady Woodland blooms!", fact: "Hummingbirds flap their wings 50 times a second to sip sweet flower nectar!" }
+    ];
+
+    const FOREST_DISCOVERIES = [
+      { type: "tree", x: 95, y: 275, scale: 0.9, animal: null, msg: "New pine trees sprouted on the hill!" },
+      { type: "tree", x: 315, y: 265, scale: 1.0, animal: { emoji: "🐇", x: 310, y: 345, name: "Cottontail Bunny", fact: "Bunnies hide in leafy bushes and nibble tender clover!" }, msg: "A Cottontail Bunny moved into your growing forest!" },
+      { type: "tree", x: 585, y: 268, scale: 1.05, animal: { emoji: "🦊", x: 585, y: 342, name: "Red Fox Cub", fact: "Foxes help keep forest ecosystems balanced!" }, msg: "A curious Red Fox Cub arrived!" },
+      { type: "tree", x: 805, y: 272, scale: 0.95, animal: { emoji: "🐿️", x: 468, y: 332, name: "Busy Squirrel", fact: "Squirrels bury acorns—and forgotten ones grow into new oak trees!" }, msg: "A Busy Squirrel is planting extra acorns!" },
+      { type: "tree", x: 225, y: 262, scale: 1.1, animal: { emoji: "🦌", x: 120, y: 340, name: "Forest Fawn", fact: "Healthy forests give food and shelter to hundreds of animal species!" }, msg: "Your living forest is complete! A Forest Fawn came to visit!" }
+    ];
+
+    // --- State ---
+    let state = {};
+
+    function resetState() {
+      state = {
+        stage: 1, // 1 = Plant, 2 = Grow, 3 = Pollinate, 4 = Finale
+        currentSeedIdx: 0,
+        selectedSoil: null,
+        selectedSpot: null,
+        planted: {}, // seedId -> { spot, soil, water, sun, compost, grown }
+        activePlantId: "sunflower",
+        selectedPollinator: "bee",
+        pollinations: 0,
+        facts: [],
+        nightMode: false
+      };
+    }
+
+    // --- DOM Refs ---
+    const dockEl = document.getElementById("dock");
+    const guideEl = document.getElementById("guideText");
+    const toastEl = document.getElementById("toast");
+    const starCounterEl = document.getElementById("starCounter");
+    const soundToggleEl = document.getElementById("soundToggle");
+    const plantsLayer = document.getElementById("plantsLayer");
+    const forestTreesLayer = document.getElementById("forestTreesLayer");
+    const animalsLayer = document.getElementById("animalsLayer");
+    const effectsLayer = document.getElementById("effectsLayer");
+    const spotHighlight = document.getElementById("spotHighlight");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function addFact(title, text) {
+      if (!state.facts.some(f => f.text === text)) {
+        state.facts.push({ title, text });
+        starCounterEl.textContent = `⭐ ${state.facts.length} Fact${state.facts.length === 1 ? "" : "s"}`;
+      }
+    }
+
+    function setGuide(html) {
+      guideEl.innerHTML = html;
+    }
+
+    function updateStepper() {
+      for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById(`step-${i}`);
+        el.classList.remove("active", "done");
+        if (state.stage > i) el.classList.add("done");
+        else if (state.stage === i) el.classList.add("active");
+      }
+    }
+
+    // --- SVG Rendering ---
+    function getSpotX(spotId) {
+      const s = SPOTS.find(sp => sp.id === spotId);
+      return s ? s.x : 450;
+    }
+
+    function renderWorld() {
+      // Day/Night sky
+      document.getElementById("skyRect").setAttribute("fill", state.nightMode ? "url(#skyNight)" : "url(#skyDay)");
+      document.getElementById("nightStars").setAttribute("opacity", state.nightMode ? "1" : "0");
+      document.getElementById("sunGroup").setAttribute("opacity", state.nightMode ? "0" : "1");
+      document.getElementById("moonGroup").setAttribute("opacity", state.nightMode ? "1" : "0");
+      document.getElementById("sunBeamPoly").setAttribute("opacity", state.nightMode ? "0" : "1");
+
+      // Spot highlight
+      if (state.stage === 1 && state.selectedSpot) {
+        spotHighlight.setAttribute("cx", getSpotX(state.selectedSpot));
+        spotHighlight.setAttribute("opacity", "1");
+      } else if (state.stage === 2) {
+        const p = state.planted[state.activePlantId];
+        if (p) {
+          spotHighlight.setAttribute("cx", getSpotX(p.spot));
+          spotHighlight.setAttribute("opacity", "0.95");
+        }
+      } else {
+        spotHighlight.setAttribute("opacity", "0");
+      }
+
+      // Soil colors in beds
+      SPOTS.forEach(sp => {
+        const soilEl = document.getElementById(`soil-${sp.id}`);
+        const plantedEntry = Object.values(state.planted).find(p => p.spot === sp.id);
+        if (plantedEntry) {
+          const soilObj = SOILS.find(s => s.id === plantedEntry.soil);
+          soilEl.setAttribute("fill", soilObj ? soilObj.color : "#8f5f3e");
+        } else if (state.stage === 1 && state.selectedSpot === sp.id && state.selectedSoil) {
+          const soilObj = SOILS.find(s => s.id === state.selectedSoil);
+          soilEl.setAttribute("fill", soilObj ? soilObj.color : "#8f5f3e");
+        } else {
+          soilEl.setAttribute("fill", "#8f5f3e");
+        }
+      });
+
+      // Render planted seeds / sprouts / grown plants
+      plantsLayer.innerHTML = "";
+      SEEDS.forEach(seed => {
+        const p = state.planted[seed.id];
+        if (!p) return;
+        const x = getSpotX(p.spot);
+        const y = 374;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "clickable-spot");
+        g.addEventListener("click", () => handlePlantClick(seed.id));
+
+        if (state.stage === 1) {
+          // Little planted mound + tiny sprout tip
+          g.innerHTML = `
+            <ellipse cx="${x}" cy="${y}" rx="18" ry="8" fill="#5c3a21" />
+            <path d="M${x},${y} Q${x - 6},${y - 16} ${x - 12},${y - 12} Q${x - 4},${y - 4} ${x},${y}" fill="#68d391" class="pop-in" />
+            <path d="M${x},${y} Q${x + 6},${y - 18} ${x + 13},${y - 13} Q${x + 4},${y - 4} ${x},${y}" fill="#48bb78" class="pop-in" />
+          `;
+        } else {
+          // Growth progress 0..1
+          const progress = p.grown ? 1 : getGrowthProgress(seed, p);
+          const scale = 0.45 + progress * 0.72;
+          const swayClass = p.grown ? "sway" : "";
+
+          if (seed.id === "sunflower") {
+            const stemH = 50 + progress * 85;
+            const headY = y - stemH;
+            const showBloom = progress >= 0.85 || p.grown;
+            g.innerHTML = `
+              <g class="${swayClass}">
+                <path d="M${x},${y} Q${x - 6},${y - stemH * 0.5} ${x},${headY}" stroke="#2f855a" stroke-width="${5 + progress * 4}" fill="none" stroke-linecap="round" />
+                <ellipse cx="${x - 16}" cy="${y - stemH * 0.4}" rx="${10 + progress * 10}" ry="${6 + progress * 4}" fill="#48bb78" transform="rotate(-25 ${x - 16} ${y - stemH * 0.4})" />
+                <ellipse cx="${x + 16}" cy="${y - stemH * 0.6}" rx="${10 + progress * 10}" ry="${6 + progress * 4}" fill="#38a169" transform="rotate(25 ${x + 16} ${y - stemH * 0.6})" />
+                ${showBloom ? `
+                  <g transform="translate(${x}, ${headY})">
+                    ${[0,30,60,90,120,150,180,210,240,270,300,330].map(a => `<ellipse cx="0" cy="-24" rx="7" ry="15" fill="#ffd43b" transform="rotate(${a})" />`).join("")}
+                    <circle cx="0" cy="0" r="16" fill="#6b3e1f" />
+                    <circle cx="-5" cy="-3" r="2" fill="#fff" />
+                    <circle cx="5" cy="-3" r="2" fill="#fff" />
+                    <path d="M-5,4 Q0,9 5,4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" />
+                  </g>
+                ` : `<circle cx="${x}" cy="${headY}" r="${8 + progress * 6}" fill="#68d391" />`}
+              </g>
+            `;
+          } else if (seed.id === "oak") {
+            const trunkH = 42 + progress * 82;
+            const topY = y - trunkH;
+            const canopyR = 22 + progress * 38;
+            g.innerHTML = `
+              <g class="${swayClass}">
+                <path d="M${x - 6},${y} L${x - 3},${topY} L${x + 3},${topY} L${x + 6},${y} Z" fill="#7c4d2b" />
+                <circle cx="${x}" cy="${topY - 8}" r="${canopyR}" fill="#38a169" />
+                <circle cx="${x - canopyR * 0.6}" cy="${topY + 6}" r="${canopyR * 0.72}" fill="#48bb78" />
+                <circle cx="${x + canopyR * 0.6}" cy="${topY + 6}" r="${canopyR * 0.72}" fill="#2f855a" />
+                ${p.grown ? `
+                  <circle cx="${x - 18}" cy="${topY - 12}" r="6" fill="#ff9ecd" />
+                  <circle cx="${x + 16}" cy="${topY - 4}" r="6" fill="#ffd866" />
+                  <circle cx="${x}" cy="${topY - 24}" r="6" fill="#ff9ecd" />
+                ` : ""}
+              </g>
+            `;
+          } else {
+            // Woodland Berry Fern
+            const h = 30 + progress * 56;
+            g.innerHTML = `
+              <g class="${swayClass}">
+                ${[-38, -20, 0, 20, 38].map((deg, idx) => `
+                  <g transform="translate(${x}, ${y}) rotate(${deg})">
+                    <path d="M0,0 Q${idx % 2 ? 8 : -8},-${h * 0.6} 0,-${h}" stroke="#2f855a" stroke-width="4" fill="none" stroke-linecap="round" />
+                    <ellipse cx="-8" cy="-${h * 0.45}" rx="${6 + progress * 5}" ry="4" fill="#48bb78" />
+                    <ellipse cx="8" cy="-${h * 0.65}" rx="${6 + progress * 5}" ry="4" fill="#68d391" />
+                    <ellipse cx="-6" cy="-${h * 0.85}" rx="${5 + progress * 4}" ry="3.5" fill="#38a169" />
+                  </g>
+                `).join("")}
+                ${p.grown ? `
+                  <circle cx="${x - 16}" cy="${y - h * 0.65}" r="6" fill="#b794f4" />
+                  <circle cx="${x + 14}" cy="${y - h * 0.75}" r="6" fill="#f687b3" />
+                  <circle cx="${x}" cy="${y - h * 0.92}" r="6.5" fill="#b794f4" />
+                ` : ""}
+              </g>
+            `;
+          }
+
+          // Stage 3 clickable glowing pollination ring on matching flower
+          if (state.stage === 3) {
+            const pol = POLLINATORS.find(item => item.id === state.selectedPollinator);
+            const isMatch = pol && pol.likes === seed.id;
+            const ringY = seed.id === "sunflower" ? y - 135 : seed.id === "oak" ? y - 125 : y - 75;
+            g.innerHTML += `
+              <circle cx="${x}" cy="${ringY}" r="28" fill="none" stroke="${isMatch ? "#ffd43b" : "#ffffff"}" stroke-width="${isMatch ? 4 : 2}" stroke-dasharray="6 5" class="target-ring" opacity="${isMatch ? 1 : 0.45}" />
+            `;
+          }
+        }
+        plantsLayer.appendChild(g);
+      });
+
+      // Render Background Forest Trees & Animals unlocked in Stage 3
+      forestTreesLayer.innerHTML = "";
+      animalsLayer.innerHTML = "";
+      for (let i = 0; i < state.pollinations; i++) {
+        const d = FOREST_DISCOVERIES[i];
+        if (!d) continue;
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        t.setAttribute("transform", `translate(${d.x}, ${d.y}) scale(${d.scale})`);
+        t.innerHTML = `
+          <rect x="-7" y="0" width="14" height="42" rx="4" fill="#7c4d2b" />
+          <polygon points="0,-58 -32,6 32,6" fill="#2f855a" />
+          <polygon points="0,-78 -26,-20 26,-20" fill="#38a169" />
+          <polygon points="0,-94 -18,-44 18,-44" fill="#48bb78" />
+        `;
+        forestTreesLayer.appendChild(t);
+
+        if (d.animal) {
+          const a = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          a.setAttribute("class", "clickable-spot");
+          a.innerHTML = `<text x="${d.animal.x}" y="${d.animal.y}" font-size="36" text-anchor="middle">${d.animal.emoji}</text>`;
+          a.addEventListener("click", () => {
+            sfxClick();
+            showToast(`${d.animal.emoji} ${d.animal.name}: ${d.animal.fact}`);
+            setGuide(`<strong>${d.animal.name}:</strong> ${d.animal.fact}`);
+          });
+          animalsLayer.appendChild(a);
+        }
+      }
+
+      // Fireflies at night in Finale
+      if (state.nightMode) {
+        effectsLayer.innerHTML = `
+          <circle cx="160" cy="290" r="4" fill="#fff066" class="target-ring" />
+          <circle cx="380" cy="260" r="3.5" fill="#fff066" class="target-ring" />
+          <circle cx="560" cy="295" r="4" fill="#fff066" class="target-ring" />
+          <circle cx="740" cy="275" r="3.5" fill="#fff066" class="target-ring" />
+        `;
+      } else {
+        effectsLayer.innerHTML = "";
+      }
+    }
+
+    function spawnEffect(emoji, x, y, count = 4) {
+      for (let i = 0; i < count; i++) {
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        const dx = (Math.random() - 0.5) * 60;
+        const dy = (Math.random() - 0.5) * 40;
+        txt.setAttribute("x", x + dx);
+        txt.setAttribute("y", y + dy);
+        txt.setAttribute("font-size", "22");
+        txt.setAttribute("text-anchor", "middle");
+        txt.textContent = emoji;
+        effectsLayer.appendChild(txt);
+        setTimeout(() => txt.remove(), 800);
+      }
+    }
+
+    function getGrowthProgress(seed, p) {
+      const wOk = p.water >= seed.waterTarget[0] && p.water <= seed.waterTarget[1];
+      const sOk = p.sun >= seed.sunTarget[0] && p.sun <= seed.sunTarget[1];
+      let score = 0.15;
+      if (wOk) score += 0.35;
+      else score += Math.max(0, 0.2 - Math.abs(p.water - 70) / 250);
+      if (sOk) score += 0.35;
+      else score += Math.max(0, 0.2 - Math.abs(p.sun - 65) / 250);
+      if (p.compost) score += 0.15;
+      return Math.min(1, score);
+    }
+
+    function isPlantReadyToBloom(seed, p) {
+      return (
+        p.water >= seed.waterTarget[0] &&
+        p.water <= seed.waterTarget[1] &&
+        p.sun >= seed.sunTarget[0] &&
+        p.sun <= seed.sunTarget[1] &&
+        p.compost
+      );
+    }
+
+    // --- Interactions ---
+    function handleBedClick(spotId) {
+      if (state.stage === 1) {
+        sfxClick();
+        state.selectedSpot = spotId;
+        renderAll();
+      } else if (state.stage === 2) {
+        const match = Object.entries(state.planted).find(([, p]) => p.spot === spotId);
+        if (match) {
+          sfxClick();
+          state.activePlantId = match[0];
+          renderAll();
+        }
+      } else if (state.stage === 3) {
+        const match = Object.entries(state.planted).find(([, p]) => p.spot === spotId);
+        if (match) handlePollinate(match[0]);
+      }
+    }
+
+    function handlePlantClick(seedId) {
+      if (state.stage === 2) {
+        sfxClick();
+        state.activePlantId = seedId;
+        renderAll();
+      } else if (state.stage === 3) {
+        handlePollinate(seedId);
+      } else if (state.stage === 4) {
+        const seed = SEEDS.find(s => s.id === seedId);
+        sfxClick();
+        showToast(`${seed.emoji} ${seed.realName}: ${seed.fact1}`);
+        setGuide(`<strong>${seed.realName}:</strong> ${seed.fact1}`);
+      }
+    }
+
+    SPOTS.forEach(sp => {
+      document.getElementById(`bed-${sp.id}`).addEventListener("click", () => handleBedClick(sp.id));
+    });
+
+    // --- Stage 1 Logic ---
+    function attemptPlant() {
+      const seed = SEEDS[state.currentSeedIdx];
+      if (!state.selectedSoil || !state.selectedSpot) {
+        sfxOops();
+        setGuide("Pick both a <strong>Soil</strong> and a <strong>Sunlight Spot</strong> first!");
+        return;
+      }
+
+      // Check if spot already occupied
+      const occupied = Object.values(state.planted).some(p => p.spot === state.selectedSpot);
+      if (occupied) {
+        sfxOops();
+        setGuide("That garden bed already has a seed! Pick an empty spot.");
+        return;
+      }
+
+      if (state.selectedSoil !== seed.bestSoil) {
+        sfxOops();
+        const idealSoil = SOILS.find(s => s.id === seed.bestSoil);
+        setGuide(`Hmm, not quite! Read the clue: this seed prefers <strong>${idealSoil.label}</strong> (${idealSoil.desc.toLowerCase()}). Try again!`);
+        showToast("Try a different soil!");
+        return;
+      }
+
+      if (state.selectedSpot !== seed.bestSpot) {
+        sfxOops();
+        const idealSpot = SPOTS.find(s => s.id === seed.bestSpot);
+        setGuide(`Close! Check the sunlight clue: this seed will be happiest in <strong>${idealSpot.label}</strong>!`);
+        showToast("Try a different sunlight spot!");
+        return;
+      }
+
+      // Success!
+      sfxSuccess();
+      state.planted[seed.id] = {
+        spot: state.selectedSpot,
+        soil: state.selectedSoil,
+        water: 25,
+        sun: seed.id === "fern" ? 80 : 30, // Fern starts a bit too sunny so kids learn shade!
+        compost: false,
+        grown: false
+      };
+      addFact(seed.realName, seed.fact1);
+      spawnEffect("✨", getSpotX(state.selectedSpot), 355, 6);
+      showToast(`🎉 Planted ${seed.realName}!`);
+
+      state.selectedSoil = null;
+      state.selectedSpot = null;
+      state.currentSeedIdx++;
+
+      if (state.currentSeedIdx >= SEEDS.length) {
+        state.stage = 2;
+        state.activePlantId = "sunflower";
+        setGuide(`Awesome planting! Now it's <strong>Stage 2: Grow!</strong> Balance <strong>Water</strong>, <strong>Sunlight</strong>, and add <strong>Compost</strong> so each sprout hits the green happy zone.`);
+      } else {
+        setGuide(`Yay! <strong>${seed.realName}</strong> is planted! <em>Fun fact: ${seed.fact1}</em> Now let's plant the next mystery seed!`);
+      }
+      renderAll();
+    }
+
+    // --- Stage 2 Logic ---
+    function adjustPlant(type) {
+      const seed = SEEDS.find(s => s.id === state.activePlantId);
+      const p = state.planted[seed.id];
+      if (!p || p.grown) return;
+
+      const x = getSpotX(p.spot);
+      if (type === "water") {
+        p.water = Math.min(100, p.water + 20);
+        sfxWater();
+        spawnEffect("💧", x, 310, 5);
+      } else if (type === "dry") {
+        p.water = Math.max(0, p.water - 15);
+        sfxClick();
+        spawnEffect("💨", x, 310, 4);
+      } else if (type === "sun") {
+        p.sun = Math.min(100, p.sun + 20);
+        sfxSun();
+        spawnEffect("☀️", x, 290, 4);
+      } else if (type === "shade") {
+        p.sun = Math.max(0, p.sun - 20);
+        sfxClick();
+        spawnEffect("☁️", x, 290, 4);
+      } else if (type === "compost") {
+        p.compost = true;
+        sfxSuccess();
+        spawnEffect("🪱", x, 355, 4);
+      }
+
+      if (isPlantReadyToBloom(seed, p)) {
+        p.grown = true;
+        sfxSuccess();
+        addFact("Photosynthesis & Growth", seed.fact2);
+        spawnEffect("🌟", x, 280, 7);
+        showToast(`🌟 ${seed.realName} grew to full size!`);
+
+        const nextUngrown = SEEDS.find(s => !state.planted[s.id].grown);
+        if (nextUngrown) {
+          state.activePlantId = nextUngrown.id;
+          setGuide(`<strong>${seed.realName}</strong> bloomed! <em>${seed.fact2}</em> Next, help <strong>${nextUngrown.realName}</strong> grow!`);
+        } else {
+          state.stage = 3;
+          setGuide(`All 3 plants are thriving! Welcome to <strong>Stage 3: Ecosystem!</strong> Pick a pollinator below, then click its favorite plant in the garden to spread seeds and grow a forest!`);
+        }
+      } else {
+        // Helpful hint
+        if (p.water < seed.waterTarget[0]) {
+          setGuide(`<strong>${seed.realName}</strong> looks thirsty! Try adding some <strong>Water 💧</strong>.`);
+        } else if (p.water > seed.waterTarget[1]) {
+          setGuide(`Whoa, puddle alert! Too much water—use <strong>Dry Breeze 💨</strong> to dry the soil.`);
+        } else if (p.sun < seed.sunTarget[0]) {
+          setGuide(`<strong>${seed.realName}</strong> needs more warmth—tap <strong>More Sun ☀️</strong>!`);
+        } else if (p.sun > seed.sunTarget[1]) {
+          setGuide(`Too bright for <strong>${seed.realName}</strong>! Tap <strong>Shady Cloud ☁️</strong> to cool it down.`);
+        } else if (!p.compost) {
+          setGuide(`Water and sunlight are in the green happy zone! Add <strong>Compost 🪱</strong> for the final growth boost!`);
+        }
+      }
+      renderAll();
+    }
+
+    // --- Stage 3 Logic ---
+    function handlePollinate(seedId) {
+      if (state.stage !== 3) return;
+      const pol = POLLINATORS.find(p => p.id === state.selectedPollinator);
+      const seed = SEEDS.find(s => s.id === seedId);
+      if (!pol || !seed) return;
+
+      if (pol.likes !== seedId) {
+        sfxOops();
+        const favSeed = SEEDS.find(s => s.id === pol.likes);
+        setGuide(`The <strong>${pol.name} ${pol.emoji}</strong> buzzed by, but it really loves the <strong>${favSeed.realName} ${favSeed.emoji}</strong>! Click that plant instead!`);
+        showToast(`${pol.emoji} Try the ${favSeed.realName}!`);
+        return;
+      }
+
+      sfxSuccess();
+      const x = getSpotX(state.planted[seedId].spot);
+      spawnEffect(pol.emoji, x, 260, 3);
+      spawnEffect("✨", x, 290, 5);
+      addFact(pol.name, pol.fact);
+
+      state.pollinations++;
+      const discovery = FOREST_DISCOVERIES[state.pollinations - 1];
+      showToast(`🌲 ${discovery ? discovery.msg : "New forest life sprouted!"}`);
+
+      if (state.pollinations >= 5) {
+        state.stage = 4;
+        sfxFanfare();
+        setGuide(`🎉 <strong>Hooray! You grew a Living Forest!</strong> Click any plant or woodland animal in your forest to hear their science facts, or try Night Mode to see fireflies!`);
+      } else {
+        // Suggest rotating pollinators for variety
+        const nextPol = POLLINATORS[state.pollinations % POLLINATORS.length];
+        state.selectedPollinator = nextPol.id;
+        setGuide(`<strong>${discovery.msg}</strong> <em>${pol.fact}</em> Keep pollinating (${state.pollinations}/5) — try the <strong>${nextPol.name} ${nextPol.emoji}</strong> next!`);
+      }
+      renderAll();
+    }
+
+    // --- Dock Rendering ---
+    function renderDock() {
+      if (state.stage === 1) {
+        const seed = SEEDS[state.currentSeedIdx];
+        dockEl.innerHTML = `
+          <div class="stage-title-row">
+            <h2 class="stage-title">Stage 1: Plant Mystery Seeds (${state.currentSeedIdx + 1} of ${SEEDS.length})</h2>
+          </div>
+          <div class="seed-clue-box">
+            <div class="seed-emoji-big">${seed.seedEmoji}</div>
+            <div>
+              <div class="seed-clue-title">${seed.mysteryName}</div>
+              <div class="seed-clue-desc">"${seed.clue}"</div>
+            </div>
+          </div>
+          <div class="choice-grid">
+            <div class="choice-group">
+              <div class="choice-label">1. Pick a Soil</div>
+              <div class="btn-row">
+                ${SOILS.map(s => `
+                  <button class="pick-btn ${state.selectedSoil === s.id ? "selected" : ""}" data-soil="${s.id}">
+                    <span class="emoji">${s.emoji}</span>
+                    <span>${s.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="choice-group">
+              <div class="choice-label">2. Pick a Sunlight Spot</div>
+              <div class="btn-row">
+                ${SPOTS.map(sp => {
+                  const taken = Object.values(state.planted).some(p => p.spot === sp.id);
+                  return `
+                    <button class="pick-btn ${state.selectedSpot === sp.id ? "selected" : ""}" data-spot="${sp.id}" ${taken ? "disabled style='opacity:0.45'" : ""}>
+                      <span class="emoji">${sp.emoji}</span>
+                      <span>${taken ? "Planted ✓" : sp.label}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+          <button class="primary-btn" id="plantBtn">🌱 Plant This Seed!</button>
+        `;
+
+        dockEl.querySelectorAll("[data-soil]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            sfxClick();
+            state.selectedSoil = btn.dataset.soil;
+            renderAll();
+          });
+        });
+        dockEl.querySelectorAll("[data-spot]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            sfxClick();
+            state.selectedSpot = btn.dataset.spot;
+            renderAll();
+          });
+        });
+        document.getElementById("plantBtn").addEventListener("click", attemptPlant);
+      } else if (state.stage === 2) {
+        const seed = SEEDS.find(s => s.id === state.activePlantId);
+        const p = state.planted[seed.id];
+        const wOk = p.water >= seed.waterTarget[0] && p.water <= seed.waterTarget[1];
+        const sOk = p.sun >= seed.sunTarget[0] && p.sun <= seed.sunTarget[1];
+
+        dockEl.innerHTML = `
+          <div class="stage-title-row">
+            <h2 class="stage-title">Stage 2: Help Your Sprouts Grow!</h2>
+          </div>
+          <div class="plant-tabs">
+            ${SEEDS.map(s => {
+              const sp = state.planted[s.id];
+              return `
+                <button class="plant-tab ${state.activePlantId === s.id ? "active" : ""} ${sp.grown ? "grown" : ""}" data-plant="${s.id}">
+                  <span>${s.emoji}</span>
+                  <span>${s.realName} ${sp.grown ? "✓" : ""}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <div class="meters-grid">
+            <div class="meter-card">
+              <div class="meter-header">
+                <span>💧 Water Level</span>
+                <span>${p.water}%</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-zone" style="left:${seed.waterTarget[0]}%; width:${seed.waterTarget[1] - seed.waterTarget[0]}%;"></div>
+                <div class="meter-fill water" style="width:${p.water}%;"></div>
+              </div>
+              <div class="meter-status ${wOk ? "happy" : ""}">
+                ${wOk ? "✅ Just right!" : p.water < seed.waterTarget[0] ? "Needs more water" : "A little too wet!"}
+              </div>
+            </div>
+            <div class="meter-card">
+              <div class="meter-header">
+                <span>☀️ Sunlight Level</span>
+                <span>${p.sun}%</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-zone" style="left:${seed.sunTarget[0]}%; width:${seed.sunTarget[1] - seed.sunTarget[0]}%;"></div>
+                <div class="meter-fill sun" style="width:${p.sun}%;"></div>
+              </div>
+              <div class="meter-status ${sOk ? "happy" : ""}">
+                ${sOk ? "✅ Just right!" : p.sun < seed.sunTarget[0] ? "Needs more sunshine" : "Too bright—add shade!"}
+              </div>
+            </div>
+          </div>
+          <div class="tool-row">
+            <button class="tool-btn tool-water" data-act="water" ${p.grown ? "disabled" : ""}>💧 Add Water</button>
+            <button class="tool-btn tool-shade" data-act="dry" ${p.grown ? "disabled" : ""}>💨 Dry Breeze</button>
+            <button class="tool-btn tool-sun" data-act="sun" ${p.grown ? "disabled" : ""}>☀️ More Sun</button>
+            <button class="tool-btn tool-shade" data-act="shade" ${p.grown ? "disabled" : ""}>☁️ Shady Cloud</button>
+            <button class="tool-btn tool-compost ${p.compost ? "used" : ""}" data-act="compost" ${p.grown || p.compost ? "disabled" : ""}>
+              ${p.compost ? "🪱 Compost Added ✓" : "🪱 Add Compost"}
+            </button>
+          </div>
+        `;
+
+        dockEl.querySelectorAll("[data-plant]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            sfxClick();
+            state.activePlantId = btn.dataset.plant;
+            renderAll();
+          });
+        });
+        dockEl.querySelectorAll("[data-act]").forEach(btn => {
+          btn.addEventListener("click", () => adjustPlant(btn.dataset.act));
+        });
+      } else if (state.stage === 3) {
+        const pct = Math.round((state.pollinations / 5) * 100);
+        dockEl.innerHTML = `
+          <div class="stage-title-row">
+            <h2 class="stage-title">Stage 3: Attract Pollinators &amp; Grow a Forest!</h2>
+            <strong>🌲 Forest Seeds: ${state.pollinations} / 5</strong>
+          </div>
+          <div class="forest-meter-wrap">
+            <div class="forest-meter-bar">
+              <div class="forest-meter-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+          <div class="pollinator-grid">
+            ${POLLINATORS.map(pol => `
+              <button class="pollinator-card ${state.selectedPollinator === pol.id ? "selected" : ""}" data-pol="${pol.id}">
+                <span class="pollinator-emoji">${pol.emoji}</span>
+                <span class="pollinator-name">${pol.name}</span>
+                <span class="pollinator-hint">${pol.hint}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="btn-row">
+            ${SEEDS.map(s => `
+              <button class="secondary-btn" data-fly="${s.id}">✨ Send to ${s.emoji} ${s.realName}</button>
+            `).join("")}
+          </div>
+        `;
+
+        dockEl.querySelectorAll("[data-pol]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            sfxClick();
+            state.selectedPollinator = btn.dataset.pol;
+            renderAll();
+          });
+        });
+        dockEl.querySelectorAll("[data-fly]").forEach(btn => {
+          btn.addEventListener("click", () => handlePollinate(btn.dataset.fly));
+        });
+      } else {
+        dockEl.innerHTML = `
+          <div class="stage-title-row">
+            <h2 class="stage-title">🏆 Junior Botanist Award — Your Living Forest!</h2>
+            <div class="btn-row">
+              <button class="secondary-btn" id="nightBtn">${state.nightMode ? "☀️ Daytime Mode" : "🌙 Firefly Night Mode"}</button>
+              <button class="primary-btn" id="replayBtn">🔄 Play Again</button>
+            </div>
+          </div>
+          <div class="finale-grid">
+            ${state.facts.slice(0, 6).map(f => `
+              <div class="fact-card">
+                <strong>⭐ ${f.title}</strong>
+                ${f.text}
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        document.getElementById("nightBtn").addEventListener("click", () => {
+          sfxClick();
+          state.nightMode = !state.nightMode;
+          renderAll();
+        });
+        document.getElementById("replayBtn").addEventListener("click", () => {
+          sfxClick();
+          resetState();
+          starCounterEl.textContent = "⭐ 0 Facts";
+          setGuide("Welcome back, Junior Scientist! Let's plant 3 mystery seeds and grow a brand-new forest!");
+          renderAll();
+        });
+      }
+    }
+
+    function renderAll() {
+      updateStepper();
+      renderWorld();
+      renderDock();
+    }
+
+    soundToggleEl.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleEl.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) sfxClick();
+    });
+
+    resetState();
+    renderAll();
+  </script>
+</body>
+</html>
